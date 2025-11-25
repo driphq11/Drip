@@ -1,0 +1,286 @@
+import { useState } from 'react';
+import { ChevronRight, FileText, BookOpen, LogOut, Plus, Trash2, Users, BarChart3, Clock, Bell, Search, Settings, Home } from 'lucide-react';
+
+export default function LearningPortal() {
+  const [user, setUser] = useState(null);
+  const [userRole, setUserRole] = useState(null);
+  const [email, setEmail] = useState('');
+  const [showEmailInput, setShowEmailInput] = useState(false);
+  const [tempRole, setTempRole] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [adminPassword, setAdminPassword] = useState('');
+  const [showAdminPasswordInput, setShowAdminPasswordInput] = useState(false);
+  const [teacherPassword, setTeacherPassword] = useState('');
+  const [showTeacherPasswordInput, setShowTeacherPasswordInput] = useState(false);
+  const [newTeacherPassword, setNewTeacherPassword] = useState('');
+  const [showChangePasswordForm, setShowChangePasswordForm] = useState(false);
+  const [adminTeacherPassword, setAdminTeacherPassword] = useState('quiz4tomorrow');
+  const [selectedModule, setSelectedModule] = useState(null);
+  const [selectedLesson, setSelectedLesson] = useState(null);
+  const [currentPage, setCurrentPage] = useState('modules');
+  const [moduleTab, setModuleTab] = useState('lessons');
+  const [showNewLessonForm, setShowNewLessonForm] = useState(false);
+  const [showNewAssignmentForm, setShowNewAssignmentForm] = useState(false);
+  const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
+  const [newLessonTitle, setNewLessonTitle] = useState('');
+  const [newLessonPdf, setNewLessonPdf] = useState('');
+  const [newAssignmentTitle, setNewAssignmentTitle] = useState('');
+  const [newAssignmentFile, setNewAssignmentFile] = useState('');
+  const [newAssignmentDueDate, setNewAssignmentDueDate] = useState('');
+  const [announcementTitle, setAnnouncementTitle] = useState('');
+  const [announcementContent, setAnnouncementContent] = useState('');
+  const [announcements, setAnnouncements] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [modules, setModules] = useState([
+    { id: 1, name: 'Study Skills', color: 'bg-gradient-to-br from-blue-600 to-blue-700', icon: '📚', lessons: [{ id: 1, title: 'Time Management', pdf: 'lesson1.pdf' }, { id: 2, title: 'Note Taking', pdf: 'lesson2.pdf' }], assignments: [] },
+    { id: 2, name: 'CWE', color: 'bg-gradient-to-br from-green-600 to-green-700', icon: '🌱', lessons: [{ id: 1, title: 'Introduction', pdf: 'lesson1.pdf' }], assignments: [] },
+    { id: 3, name: 'COE', color: 'bg-gradient-to-br from-purple-600 to-purple-700', icon: '⚙️', lessons: [{ id: 1, title: 'Fundamentals', pdf: 'lesson1.pdf' }], assignments: [] },
+    { id: 4, name: 'eLearn', color: 'bg-gradient-to-br from-orange-600 to-orange-700', icon: '💻', lessons: [{ id: 1, title: 'Getting Started', pdf: 'lesson1.pdf' }], assignments: [] },
+    { id: 5, name: 'Grammar', color: 'bg-gradient-to-br from-red-600 to-red-700', icon: '📝', lessons: [{ id: 1, title: 'Parts of Speech', pdf: 'lesson1.pdf' }], assignments: [] },
+    { id: 6, name: 'Civilization', color: 'bg-gradient-to-br from-yellow-600 to-yellow-700', icon: '🏛️', lessons: [{ id: 1, title: 'Ancient Civilizations', pdf: 'lesson1.pdf' }], assignments: [] },
+    { id: 7, name: 'Phonetics', color: 'bg-gradient-to-br from-indigo-600 to-indigo-700', icon: '🔊', lessons: [{ id: 1, title: 'Sound System', pdf: 'lesson1.pdf' }], assignments: [] },
+    { id: 8, name: 'Reading Comprehension', color: 'bg-gradient-to-br from-pink-600 to-pink-700', icon: '📖', lessons: [{ id: 1, title: 'Strategies', pdf: 'lesson1.pdf' }], assignments: [] },
+    { id: 9, name: 'Literary Studies', color: 'bg-gradient-to-br from-teal-600 to-teal-700', icon: '✨', lessons: [{ id: 1, title: 'Literary Elements', pdf: 'lesson1.pdf' }], assignments: [] },
+    { id: 10, name: 'French', color: 'bg-gradient-to-br from-cyan-600 to-cyan-700', icon: '🇫🇷', lessons: [{ id: 1, title: 'French Basics', pdf: 'lesson1.pdf' }], assignments: [] }
+  ]);
+
+  const handleRoleSelect = (role) => { 
+    if (role === 'teacher') {
+      setShowTeacherPasswordInput(true);
+      setTempRole(role);
+    } else {
+      setTempRole(role);
+      setShowEmailInput(true);
+    }
+  };
+  
+  const handleEmailSignIn = () => {
+    if (email.trim() && tempRole) {
+      const newUser = { name: tempRole === 'teacher' ? 'Teacher' : 'Student', email: email.trim(), role: tempRole };
+      setUsers([...users, newUser]);
+      setUser(newUser);
+      setUserRole(tempRole);
+      setEmail('');
+      setShowEmailInput(false);
+      setTempRole(null);
+    }
+  };
+  
+  const handleLogout = () => { 
+    setUser(null); 
+    setUserRole(null); 
+    setSelectedModule(null); 
+    setSelectedLesson(null); 
+    setCurrentPage('modules'); 
+    setModuleTab('lessons');
+    setShowNewLessonForm(false);
+    setShowNewAssignmentForm(false);
+  };
+  
+  const handleAddLesson = () => {
+    if (newLessonTitle && newLessonPdf && selectedModule) {
+      const updatedModules = modules.map(mod => {
+        if (mod.id === selectedModule) {
+          const newId = Math.max(...mod.lessons.map(l => l.id), 0) + 1;
+          return { ...mod, lessons: [...mod.lessons, { id: newId, title: newLessonTitle, pdf: newLessonPdf }] };
+        }
+        return mod;
+      });
+      setModules(updatedModules);
+      setNewLessonTitle('');
+      setNewLessonPdf('');
+      setShowNewLessonForm(false);
+    }
+  };
+  
+  const handleDeleteLesson = (lessonId) => {
+    const updatedModules = modules.map(mod => {
+      if (mod.id === selectedModule) {
+        return { ...mod, lessons: mod.lessons.filter(l => l.id !== lessonId) };
+      }
+      return mod;
+    });
+    setModules(updatedModules);
+    setSelectedLesson(null);
+  };
+  
+  const handleAddAssignment = () => {
+    if (newAssignmentTitle && newAssignmentFile && newAssignmentDueDate && selectedModule) {
+      const updatedModules = modules.map(mod => {
+        if (mod.id === selectedModule) {
+          const newId = Math.max(...(mod.assignments?.map(a => a.id) || [0]), 0) + 1;
+          return { 
+            ...mod, 
+            assignments: [...(mod.assignments || []), { 
+              id: newId, 
+              title: newAssignmentTitle, 
+              file: newAssignmentFile, 
+              dueDate: newAssignmentDueDate,
+              publishedDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+            }] 
+          };
+        }
+        return mod;
+      });
+      setModules(updatedModules);
+      setNewAssignmentTitle('');
+      setNewAssignmentFile('');
+      setNewAssignmentDueDate('');
+      setShowNewAssignmentForm(false);
+    }
+  };
+  
+  const handleDeleteAssignment = (assignmentId) => {
+    const updatedModules = modules.map(mod => {
+      if (mod.id === selectedModule) {
+        return { ...mod, assignments: (mod.assignments || []).filter(a => a.id !== assignmentId) };
+      }
+      return mod;
+    });
+    setModules(updatedModules);
+  };
+  
+  const handleAddAnnouncement = () => {
+    if (announcementTitle && announcementContent) {
+      const newAnnouncement = { 
+        id: Date.now(), 
+        title: announcementTitle, 
+        content: announcementContent, 
+        author: user.email, 
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), 
+        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }) 
+      };
+      setAnnouncements([newAnnouncement, ...announcements]);
+      setAnnouncementTitle('');
+      setAnnouncementContent('');
+      setShowAnnouncementForm(false);
+    }
+  };
+
+  const filteredModules = modules.filter(m => m.name.toLowerCase().includes(searchQuery.toLowerCase()));
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <div className="bg-slate-900/80 backdrop-blur-xl rounded-3xl p-10 shadow-2xl border border-slate-700/50">
+            <div className="flex flex-col items-center justify-center gap-4 mb-10">
+              <div className="bg-gradient-to-br from-blue-500 via-cyan-500 to-blue-500 p-4 rounded-2xl shadow-2xl">
+                <BookOpen className="w-10 h-10 text-white" />
+              </div>
+              <div className="text-center">
+                <h1 className="text-5xl font-black bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent mb-2">Learning Portal</h1>
+                <p className="text-slate-400 text-sm">Empower Your Education</p>
+              </div>
+            </div>
+            
+            {showAdminPasswordInput ? (
+              <>
+                <p className="text-slate-300 text-center mb-6 text-sm font-semibold uppercase tracking-widest">🛡️ Admin Authentication</p>
+                <div className="space-y-4">
+                  <input type="password" value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} onKeyPress={(e) => { if (e.key === 'Enter' && adminPassword === 'ismail25nov') { setUser({ name: 'Admin', email: 'admin@portal.com', role: 'admin' }); setUserRole('admin'); setAdminPassword(''); setShowAdminPasswordInput(false); } else if (e.key === 'Enter') { alert('❌ Incorrect password'); setAdminPassword(''); } }} placeholder="Enter admin password" className="w-full bg-slate-800 text-white px-5 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 border border-slate-700 placeholder-slate-600 font-semibold" autoFocus />
+                  <button onClick={() => { if (adminPassword === 'ismail25nov') { setUser({ name: 'Admin', email: 'admin@portal.com', role: 'admin' }); setUserRole('admin'); setAdminPassword(''); setShowAdminPasswordInput(false); } else { alert('❌ Incorrect password'); setAdminPassword(''); } }} className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-3 rounded-xl font-bold transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform">🔓 Unlock</button>
+                  <button onClick={() => { setShowAdminPasswordInput(false); setAdminPassword(''); }} className="w-full bg-slate-800 hover:bg-slate-700 text-white py-3 rounded-xl font-semibold transition-all duration-300 border border-slate-700">← Back</button>
+                </div>
+              </>
+            ) : !showEmailInput && !showTeacherPasswordInput ? (
+              <>
+                <p className="text-slate-400 text-center mb-8 text-sm">Select your role to get started</p>
+                <div className="space-y-3">
+                  <button onClick={() => handleRoleSelect('teacher')} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-4 rounded-xl font-bold transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform text-lg">👨‍🏫 Teacher</button>
+                  <button onClick={() => handleRoleSelect('student')} className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white py-4 rounded-xl font-bold transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform text-lg">👨‍🎓 Student</button>
+                  <button onClick={() => setShowAdminPasswordInput(true)} className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-4 rounded-xl font-bold transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform text-lg">🛡️ Admin</button>
+                </div>
+              </>
+            ) : showTeacherPasswordInput && !showEmailInput ? (
+              <>
+                <p className="text-slate-300 text-center mb-6 text-sm font-semibold">🔑 Teacher Verification Required</p>
+                <div className="space-y-4">
+                  <input type="password" value={teacherPassword} onChange={(e) => setTeacherPassword(e.target.value)} onKeyPress={(e) => { if (e.key === 'Enter' && teacherPassword === adminTeacherPassword) { setShowTeacherPasswordInput(false); setShowEmailInput(true); setTeacherPassword(''); } else if (e.key === 'Enter') { alert('❌ Incorrect password'); setTeacherPassword(''); } }} placeholder="Enter teacher password" className="w-full bg-slate-800 text-white px-5 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 border border-slate-700 placeholder-slate-600 font-semibold" autoFocus />
+                  <button onClick={() => { if (teacherPassword === adminTeacherPassword) { setShowTeacherPasswordInput(false); setShowEmailInput(true); setTeacherPassword(''); } else { alert('❌ Incorrect password'); setTeacherPassword(''); } }} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 rounded-xl font-bold transition-all duration-300 shadow-lg hover:shadow-xl">✓ Verify</button>
+                  <button onClick={() => { setShowTeacherPasswordInput(false); setTempRole(null); setTeacherPassword(''); }} className="w-full bg-slate-800 hover:bg-slate-700 text-white py-3 rounded-xl font-semibold transition-all duration-300 border border-slate-700">← Back</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-slate-400 text-center mb-6 text-sm">Enter your email to continue</p>
+                <div className="space-y-4">
+                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleEmailSignIn()} placeholder="your.email@example.com" className="w-full bg-slate-800 text-white px-5 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 border border-slate-700 placeholder-slate-600" autoFocus />
+                  <button onClick={handleEmailSignIn} className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white py-3 rounded-xl font-bold transition-all duration-300 shadow-lg hover:shadow-xl">✓ Sign In</button>
+                  <button onClick={() => { setShowEmailInput(false); setEmail(''); setTempRole(null); }} className="w-full bg-slate-800 hover:bg-slate-700 text-white py-3 rounded-xl font-semibold transition-all duration-300 border border-slate-700">← Back</button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 to-slate-900">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-slate-900/95 via-slate-900/95 to-slate-950/95 border-b border-slate-700/50 sticky top-0 z-50 backdrop-blur-xl shadow-2xl">
+        <div className="max-w-7xl mx-auto px-6 py-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition" onClick={() => { setCurrentPage('modules'); setSelectedModule(null); }}>
+              <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-2.5 rounded-xl shadow-lg"><BookOpen className="w-6 h-6 text-white" /></div>
+              <div><h1 className="text-2xl font-black bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">Learning Portal</h1><p className="text-slate-500 text-xs">{userRole === 'teacher' ? '👨‍🏫 Teacher' : userRole === 'admin' ? '🛡️ Admin' : '👨‍🎓 Student'}</p></div>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="hidden md:flex items-center bg-slate-800/50 rounded-xl px-4 py-2 border border-slate-700/50">
+                <Search className="w-4 h-4 text-slate-400 mr-2" />
+                <input type="text" placeholder="Search modules..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="bg-transparent text-white text-sm placeholder-slate-500 outline-none w-48" />
+              </div>
+              <div className="hidden sm:block text-right"><p className="text-white font-bold text-sm">{user.email}</p><p className="text-slate-500 text-xs capitalize">{userRole}</p></div>
+              <button onClick={handleLogout} className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white rounded-lg transition-all shadow-lg hover:shadow-xl font-bold text-sm hover:scale-105 transform">
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline">Logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation Tabs */}
+      {userRole !== 'admin' && (
+        <div className="border-b border-slate-700/50 bg-slate-950/50 backdrop-blur-sm sticky top-20 z-40">
+          <div className="max-w-7xl mx-auto px-6 flex gap-8">
+            <button onClick={() => { setCurrentPage('modules'); setSelectedModule(null); setSelectedLesson(null); }} className={`px-4 py-4 font-bold transition-all text-sm border-b-2 ${currentPage === 'modules' ? 'text-blue-400 border-blue-500' : 'text-slate-400 hover:text-white border-transparent'}`}>📚 Modules</button>
+            <button onClick={() => { setCurrentPage('announcements'); setSelectedModule(null); setSelectedLesson(null); }} className={`px-4 py-4 font-bold transition-all text-sm border-b-2 ${currentPage === 'announcements' ? 'text-blue-400 border-blue-500' : 'text-slate-400 hover:text-white border-transparent'}`}>📢 Announcements {announcements.length > 0 && <span className="ml-2 bg-red-600 text-white text-xs rounded-full px-2 py-0.5">{announcements.length}</span>}</button>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-6 py-10">
+        {userRole === 'admin' ? (
+          /* Admin Dashboard */
+          <div>
+            <div className="mb-12">
+              <h2 className="text-5xl font-black text-white mb-3">Admin Dashboard</h2>
+              <p className="text-slate-400 text-lg">Manage platform users, security, and activity</p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+              <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-8 border border-slate-700 hover:border-blue-500/50 transition-all hover:shadow-2xl">
+                <div className="flex items-center justify-between">
+                  <div><p className="text-slate-400 text-sm font-bold uppercase tracking-widest">Total Users</p><p className="text-5xl font-black text-white mt-3">{users.length}</p></div>
+                  <Users className="w-16 h-16 text-blue-500 opacity-15" />
+                </div>
+              </div>
+              <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-8 border border-slate-700 hover:border-blue-500/50 transition-all hover:shadow-2xl">
+                <div className="flex items-center justify-between">
+                  <div><p className="text-slate-400 text-sm font-bold uppercase tracking-widest">Teachers</p><p className="text-5xl font-black text-blue-400 mt-3">{users.filter(u => u.role === 'teacher').length}</p></div>
+                  <BarChart3 className="w-16 h-16 text-blue-500 opacity-15" />
+                </div>
+              </div>
+              <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-8 border border-slate-700 hover:border-green-500/50 transition-all hover:shadow-2xl">
+                <div className="flex items-center justify-between">
+                  <div><p className="text-slate-400 text-sm font-bold uppercase tracking-widest">Students</p><p className="text-5xl font-black text-green-400 mt-3">{users.filter(u => u.role === 'student').length}</p></div>
+                  <BarChart3 className="w-16 h-16 text-green-500 opacity-15" />
+                </div>
+              </div>
+            </div>
+
+            <div className="gr
